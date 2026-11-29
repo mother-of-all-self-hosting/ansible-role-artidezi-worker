@@ -300,5 +300,7 @@
         or artidezi_worker_binary_extraction_result.changed | default(false)
         or artidezi_worker_token_result is changed
         or artidezi_worker_config_result is changed
+        or artidezi_worker_network_creation_result_ansible_module.changed | default(false)
+        or artidezi_worker_network_creation_result_command.changed | default(false)
         or artidezi_worker_systemd_service_result is changed
       }}
