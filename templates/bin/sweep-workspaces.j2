@@ -38,3 +38,11 @@ if [ -d "$tmp" ] && [ ! -L "$tmp" ]; then
 	find "$tmp" -xdev -mindepth 1 -depth -delete
 fi
 {% endif %}
+{% if artidezi_worker_mode == 'host' and artidezi_worker_var_tmp_on_disk_enabled | bool %}
+
+# The worker's own /var/tmp, likewise.
+var_tmp='{{ artidezi_worker_var_tmp_path }}'
+if [ -d "$var_tmp" ] && [ ! -L "$var_tmp" ]; then
+	find "$var_tmp" -xdev -mindepth 1 -depth -delete
+fi
+{% endif %}

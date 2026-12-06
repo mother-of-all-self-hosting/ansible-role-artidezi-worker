@@ -147,6 +147,8 @@ artidezi_worker_tags: [docker-support]
 
 In this mode the worker's `/tmp` is a directory on its data disk (`artidezi_worker_tmp_path`), bind-mounted for its service only. Tools that ignore `TMPDIR`, and agents that name `/tmp` explicitly, then don't fill the host's `/tmp`, which may be a `tmpfs` and so memory. The worker removes what each attempt left there, and the directory is emptied before the worker starts. Files earlier attempts left in the host's `/tmp` stay there: remove them yourself. Set `artidezi_worker_tmp_on_disk_enabled: false` to use the host's `/tmp` instead.
 
+`/var/tmp` gets the same treatment (`artidezi_worker_var_tmp_path`), because agents also put large build directories there, on the host's root disk. Set `artidezi_worker_var_tmp_on_disk_enabled: false` to use the host's `/var/tmp` instead.
+
 ### Adjusting the container (optional)
 
 In `container` mode, the container runs unprivileged, with a read-only root filesystem, on a network of its own, and with no Docker socket. It does not isolate tasks from each other, or from what the host can reach: firewall that outside the worker.
@@ -234,6 +236,8 @@ Upgrade the orchestrator and its workers to the same release.
 The role restarts the worker when its configuration, token, image or binary changed. Restarting a worker (also with `systemctl restart`) stops the attempt it is running, and the worker never resumes an attempt. The orchestrator reruns an interrupted attempt only when its pool sets `lost_attempt_retries`, which is 0 by default in ArtiDezi, so either run the playbook while the worker is idle, or set that in the orchestrator's configuration. See [Lost execution recovery and multiple workers](https://github.com/devture/artidezi/blob/main/docs/user-guide/operations.md#lost-execution-recovery-and-multiple-workers) in ArtiDezi's documentation.
 
 Before each start, `bin/sweep-workspaces` under `artidezi_worker_bin_path` runs as root and removes the attempt workspaces left over from a reboot, a crash or a failed cleanup, including root-owned files.
+
+While it runs, the worker keeps the workspace of an attempt that did not finish cleanly, for debugging, and removes it between attempts once it is `artidezi_worker_retained_workspace_hours` old (default 24). Files a task's container wrote as root stay until the next start.
 
 ### Uninstalling
 

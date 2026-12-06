@@ -54,6 +54,12 @@
           register: artidezi_worker_molecule_tmp
           changed_when: false
 
+        - name: Read the worker's /var/tmp
+          ansible.builtin.shell:
+            cmd: nsenter --target "$(pgrep --oldest --exact artidezi)" --mount findmnt --noheadings --output SOURCE /var/tmp
+          register: artidezi_worker_molecule_var_tmp
+          changed_when: false
+
         - name: Read the worker's configuration
           ansible.builtin.slurp:
             src: /artidezi-worker/config/worker.yaml
@@ -72,6 +78,9 @@
               # Its /tmp is the directory on its data disk, and it sweeps what attempts leave there.
               - artidezi_worker_molecule_tmp.stdout is search('/artidezi-worker/data/tmp')
               - (artidezi_worker_molecule_config.content | b64decode | from_yaml).sweep_system_tmp
+              - artidezi_worker_molecule_var_tmp.stdout is search('/artidezi-worker/data/var-tmp')
+              - (artidezi_worker_molecule_config.content | b64decode | from_yaml).sweep_system_var_tmp
+              - (artidezi_worker_molecule_config.content | b64decode | from_yaml).retained_workspace_hours == 24
             success_msg: "{{ artidezi_worker_molecule_process.stdout }}"
 
         - name: Sample the worker's restart counter
@@ -100,6 +109,12 @@
           ansible.builtin.copy:
             content: leftover
             dest: /artidezi-worker/data/tmp/leftover
+            mode: '0600'
+
+        - name: Leave a file in the worker's /var/tmp
+          ansible.builtin.copy:
+            content: leftover
+            dest: /artidezi-worker/data/var-tmp/leftover
             mode: '0600'
 
         - name: Stop the worker
@@ -141,11 +156,17 @@
             path: /artidezi-worker/data/tmp/leftover
           register: artidezi_worker_molecule_leftover
 
-        - name: Assert that the sweep removed the stale attempt and emptied the worker's /tmp
+        - name: Check the worker's /var/tmp
+          ansible.builtin.stat:
+            path: /artidezi-worker/data/var-tmp/leftover
+          register: artidezi_worker_molecule_var_tmp_leftover
+
+        - name: Assert that the sweep removed the stale attempt and emptied the worker's /tmp and /var/tmp
           ansible.builtin.assert:
             that:
               - not artidezi_worker_molecule_stale.stat.exists
               - not artidezi_worker_molecule_leftover.stat.exists
+              - not artidezi_worker_molecule_var_tmp_leftover.stat.exists
 
       rescue:
         - name: Retrieve the worker's log

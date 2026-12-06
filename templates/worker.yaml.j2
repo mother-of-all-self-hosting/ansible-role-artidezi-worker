@@ -17,6 +17,12 @@ poll_seconds: {{ artidezi_worker_poll_seconds | int }}
 {% if artidezi_worker_sweep_system_tmp_enabled | bool %}
 sweep_system_tmp: true
 {% endif %}
+{% if artidezi_worker_mode == 'host' and artidezi_worker_sweep_system_var_tmp_enabled | bool %}
+sweep_system_var_tmp: true
+{% endif %}
+{% if artidezi_worker_retained_workspace_hours is not none and artidezi_worker_retained_workspace_hours | string | length > 0 %}
+retained_workspace_hours: {{ artidezi_worker_retained_workspace_hours | string | int }}
+{% endif %}
 {% if artidezi_worker_codex_binary | length > 0 %}
 codex_binary: {{ artidezi_worker_codex_binary | to_json }}
 {% endif %}

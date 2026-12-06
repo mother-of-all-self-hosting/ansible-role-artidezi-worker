@@ -16,8 +16,13 @@ After={{ service }}
 {% endfor %}
 {% if artidezi_worker_mode == 'container' %}
 DefaultDependencies=no
-{% elif artidezi_worker_tmp_on_disk_enabled | bool %}
+{% else %}
+{% if artidezi_worker_tmp_on_disk_enabled | bool %}
 RequiresMountsFor={{ artidezi_worker_tmp_path }}
+{% endif %}
+{% if artidezi_worker_var_tmp_on_disk_enabled | bool %}
+RequiresMountsFor={{ artidezi_worker_var_tmp_path }}
+{% endif %}
 {% endif %}
 
 [Service]
@@ -36,6 +41,10 @@ EnvironmentFile={{ artidezi_worker_config_path }}/env
 {% if artidezi_worker_tmp_on_disk_enabled | bool %}
 # A /tmp of the worker's own, on disk, for the tools that write there.
 BindPaths={{ artidezi_worker_tmp_path }}:/tmp
+{% endif %}
+{% if artidezi_worker_var_tmp_on_disk_enabled | bool %}
+# A /var/tmp of the worker's own, on disk, for the tools and agents that write there.
+BindPaths={{ artidezi_worker_var_tmp_path }}:/var/tmp
 {% endif %}
 {% endif %}
 # As root (+): it removes what interrupted attempts left behind, including root-owned files.
