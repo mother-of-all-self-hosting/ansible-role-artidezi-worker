@@ -45,6 +45,8 @@ provisioner:
         artidezi_worker_token: molecule-worker-token-7f3a
         artidezi_worker_pool: molecule
         artidezi_worker_poll_seconds: 2
+        # Low enough to pass in the test instance, so the worker still asks for work.
+        artidezi_worker_min_free_disk_gib: 1
         # prepare.yml installs a stand-in on the host.
         artidezi_worker_codex_enabled: true
         artidezi_worker_systemd_supplementary_groups: [docker]

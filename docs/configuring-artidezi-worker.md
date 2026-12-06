@@ -237,6 +237,8 @@ The role restarts the worker when its configuration, token, image or binary chan
 
 Before each start, `bin/sweep-workspaces` under `artidezi_worker_bin_path` runs as root and removes the attempt workspaces left over from a reboot, a crash or a failed cleanup, including root-owned files.
 
+Set `artidezi_worker_min_free_disk_gib` (for example to `5`) to have the worker take no work while its workspaces, `/tmp` or `/var/tmp` have less free space than that many GiB; its log says when this starts and ends, and the orchestrator's Workers page shows it as waiting for disk space. A `/tmp` on a `tmpfs`, as in `container` mode, is memory and is not checked. About one large build of your projects is a good value.
+
 While it runs, the worker keeps the workspace of an attempt that did not finish cleanly, for debugging, and removes it between attempts once it is `artidezi_worker_retained_workspace_hours` old (default 24). Files a task's container wrote as root stay until the next start.
 
 ### Uninstalling

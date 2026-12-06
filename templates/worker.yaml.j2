@@ -20,6 +20,9 @@ sweep_system_tmp: true
 {% if artidezi_worker_mode == 'host' and artidezi_worker_sweep_system_var_tmp_enabled | bool %}
 sweep_system_var_tmp: true
 {% endif %}
+{% if artidezi_worker_min_free_disk_gib is not none and artidezi_worker_min_free_disk_gib | string | length > 0 %}
+min_free_disk_gib: {{ artidezi_worker_min_free_disk_gib | string | int }}
+{% endif %}
 {% if artidezi_worker_retained_workspace_hours is not none and artidezi_worker_retained_workspace_hours | string | length > 0 %}
 retained_workspace_hours: {{ artidezi_worker_retained_workspace_hours | string | int }}
 {% endif %}

@@ -71,7 +71,7 @@ artidezi_worker_gid: ""
 # Use the same release as the orchestrator.
 # The role's own tags are `v<artidezi_worker_version>-<release>` (see bin/compute-next-tag.sh).
 # renovate: datasource=docker depName=ghcr.io/devture/artidezi versioning=loose
-artidezi_worker_version: v2026.12.06.1
+artidezi_worker_version: v2026.12.06.2
 
 # The published image. It bundles no harness.
 artidezi_worker_container_image: "{{ artidezi_worker_container_image_registry_prefix }}devture/artidezi:{{ artidezi_worker_container_image_tag }}"
@@ -250,6 +250,12 @@ artidezi_worker_sweep_system_var_tmp_enabled: "{{ artidezi_worker_mode == 'host'
 # between attempts (`retained_workspace_hours`). They are kept for debugging, but can be large.
 # A whole number; 0 removes them before the next attempt. Set to an empty value (or `null`) to keep them until the service next starts.
 artidezi_worker_retained_workspace_hours: 24
+
+# Takes no work while the workspaces, or the worker's own /tmp or /var/tmp, have less free space than this
+# many GiB (`min_free_disk_gib`), so that an attempt does not start only to run out of space midway.
+# A /tmp on a tmpfs, as in `container` mode, is memory and is not checked.
+# About one large build of your projects is a good value. Empty (the default) disables the check.
+artidezi_worker_min_free_disk_gib: ''
 
 # What the worker file calls these paths, as the worker sees them.
 # Computed: do not override.

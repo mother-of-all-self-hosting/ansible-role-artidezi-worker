@@ -81,6 +81,7 @@
               - artidezi_worker_molecule_var_tmp.stdout is search('/artidezi-worker/data/var-tmp')
               - (artidezi_worker_molecule_config.content | b64decode | from_yaml).sweep_system_var_tmp
               - (artidezi_worker_molecule_config.content | b64decode | from_yaml).retained_workspace_hours == 24
+              - (artidezi_worker_molecule_config.content | b64decode | from_yaml).min_free_disk_gib == 1
             success_msg: "{{ artidezi_worker_molecule_process.stdout }}"
 
         - name: Sample the worker's restart counter

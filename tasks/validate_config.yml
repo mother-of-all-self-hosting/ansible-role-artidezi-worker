@@ -22,6 +22,11 @@
     msg: "artidezi_worker_retained_workspace_hours must be a whole number of hours (at most 999999), or empty, not `{{ artidezi_worker_retained_workspace_hours }}`."
   when: artidezi_worker_retained_workspace_hours is not none and artidezi_worker_retained_workspace_hours | string | length > 0 and artidezi_worker_retained_workspace_hours | string is not match('^[0-9]{1,6}$')
 
+- name: Fail if artidezi_worker_min_free_disk_gib is invalid
+  ansible.builtin.fail:
+    msg: "artidezi_worker_min_free_disk_gib must be a whole number of GiB (at most 999999), or empty, not `{{ artidezi_worker_min_free_disk_gib }}`."
+  when: artidezi_worker_min_free_disk_gib is not none and artidezi_worker_min_free_disk_gib | string | length > 0 and artidezi_worker_min_free_disk_gib | string is not match('^[0-9]{1,6}$')
+
 - name: Fail if artidezi_worker_mode is invalid
   ansible.builtin.fail:
     msg: "artidezi_worker_mode must be `container` or `host`, not `{{ artidezi_worker_mode }}`."
