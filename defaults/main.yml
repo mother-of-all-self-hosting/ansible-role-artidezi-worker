@@ -136,7 +136,7 @@ artidezi_worker_mise_container_image: "{{ artidezi_worker_mise_container_image_r
 artidezi_worker_mise_container_image_registry_prefix: docker.io/
 
 # renovate: datasource=github-releases depName=casey/just versioning=semver
-artidezi_worker_just_version: 1.59.0
+artidezi_worker_just_version: 1.60.0
 
 # Tools that mise installs into the image, available to every task, as `tool@version`.
 # The version is optional: without it, each image build takes the latest one, and an image is only built when its Dockerfile changes.
